@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titanic EDA Interactive Dashboard</title>
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Data files (automatically exports to window variables) -->
+    <script src="data/leaderboard_data.js"></script>
+    <script src="data/passengers_data.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <span class="logo-icon">🚢</span>
+            <span class="logo-text">Titanic EDA Dashboard</span>
+        </div>
+        <nav class="tabs-nav">
+            <button class="tab-btn active" onclick="switchTab('leaderboard')">Leaderboard EDA</button>
+            <button class="tab-btn" onclick="switchTab('passengers')">Passenger Survival EDA</button>
+            <button class="tab-btn" onclick="switchTab('explorer')">Cleaned Data Explorer</button>
+            <button class="tab-btn" onclick="switchTab('insights')">Cleaning & Insights</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        
+        <!-- SECTION 1: LEADERBOARD DASHBOARD -->
+        <div id="panel-leaderboard" class="tab-panel active">
+            <!-- Stats Row -->
+            <div class="grid-stats">
+                <div class="card-stat">
+                    <div>
+                        <div class="stat-label">Total Participating Teams</div>
+                        <div class="stat-value" id="lb-stat-total">0</div>
+                    </div>
+                    <div class="stat-desc">Unique competitors on leaderboard</div>
+                </div>
+                <div class="card-stat">
+                    <div>
+                        <div class="stat-label">Median Submission Score</div>
+                        <div class="stat-value text-cyan" id="lb-stat-median-score" style="color: var(--color-secondary);">0.000</div>
+                    </div>
+                    <div class="stat-desc">Top 50% accuracy benchmark</div>
+                </div>
+                <div class="card-stat">
+                    <div>
+                        <div class="stat-label">Perfect Scores (1.00)</div>
+                        <div class="stat-value" id="lb-stat-perfect">0</div>
+                    </div>
+                    <div class="stat-desc"><span class="up" id="lb-stat-perfect-pct">0%</span> of total teams</div>
+                </div>
+                <div class="card-stat">
+                    <div>
+                        <div class="stat-label">Max Submissions by Team</div>
+                        <div class="stat-value" id="lb-stat-max-subs">0</div>
+                    </div>
+                    <div class="stat-desc">High activity outlier count</div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid-charts">
+                <!-- Score Distribution Histogram -->
+                <div class="card-chart col-8">
+                    <div class="chart-header">
+                        <div class="chart-title">Leaderboard Score Accuracy Distribution</div>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" id="btn-score-all" onclick="filterScoreChart('all')">All</button>
+                            <button class="chart-btn" id="btn-score-perfect" onclick="filterScoreChart('perfect')">Top Scores (>0.8)</button>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="chart-score-dist"></canvas>
+                    </div>
+                </div>
+
+                <!-- Submissions Breakdown -->
+                <div class="card-chart col-4">
+                    <div class="chart-header">
+                        <div class="chart-title">Team Sizes Distribution</div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="chart-team-sizes"></canvas>
+                    </div>
+                </div>
+
+                <!-- Submissions vs Score Scatter Plot -->
+                <div class="card-chart col-12">
+                    <div class="chart-header">
+                        <div class="chart-title">Relationship: Submission Count vs. Score Accuracy</div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="chart-submissions-vs-score"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: PASSENGER DASHBOARD -->
+        <div id="panel-passengers" class="tab-panel">
+            <!-- Stats Row -->
+            <div class="grid-stats">
+                <div class="card-stat">
+                    <div>
+                        <div class="stat-label">Total Sourced Passengers</div>
+                        <div class="stat-value" id="ps-stat-total">0</div>
+                    </div>
+                    <div class="stat-desc">Record count of analyzed survivors</div>
+                </div>
+                <div class="card-stat">
+                    <div>
+                        <div class="stat-label">Overall Survival Rate</div>
+                        <div class="stat-value" id="ps-stat-survival-rate" style="color: var(--color-success);">0%</div>
+                    </div>
+                    <div class="stat-desc">Percent of passengers who survived</div>
+                </div>
+                <div class="card-stat">
+                    <div>
+                        <div class="stat-label">Female Passenger Count</div>
+                        <div class="stat-value" id="ps-stat-females">0</div>
+                    </div>
+                    <div class="stat-desc" id="ps-stat-female-survival-rate">Female survival rate: 0%</div>
+                </div>
+                <div class="card-stat">
+                    <div>
+                        <div class="stat-label">Male Passenger Count</div>
+                        <div class="stat-value" id="ps-stat-males">0</div>
+                    </div>
+                    <div class="stat-desc" id="ps-stat-male-survival-rate">Male survival rate: 0%</div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid-charts">
+                <!-- Class & Gender Survival -->
+                <div class="card-chart col-6">
+                    <div class="chart-header">
+                        <div class="chart-title">Survival Probability by Class and Gender</div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="chart-passenger-survival-class-gender"></canvas>
+                    </div>
+                </div>
+
+                <!-- Age Density -->
+                <div class="card-chart col-6">
+                    <div class="chart-header">
+                        <div class="chart-title">Survival Distribution across Age Groups</div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="chart-passenger-age-survival"></canvas>
+                    </div>
+                </div>
+
+                <!-- Family Size Survival -->
+                <div class="card-chart col-12">
+                    <div class="chart-header">
+                        <div class="chart-title">Survival Rate vs Family Size (SibSp + Parch + 1)</div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="chart-passenger-family-survival"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: DATA EXPLORER -->
+        <div id="panel-explorer" class="tab-panel">
+            <div class="explorer-header">
+                <div>
+                    <h2 class="explorer-title">Cleaned Data Explorer</h2>
+                    <p style="color: var(--text-secondary); margin-top: 0.25rem;">Browse and query rows directly in the browser.</p>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <div class="tabs-nav">
+                        <button class="tab-btn active" id="btn-table-lb" onclick="switchTableDataSource('leaderboard')">Leaderboard CSV</button>
+                        <button class="tab-btn" id="btn-table-ps" onclick="switchTableDataSource('passengers')">Passenger CSV</button>
+                    </div>
+                    <input type="text" class="search-input" id="table-search" placeholder="Search by name, username..." oninput="handleSearch()">
+                </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="table-container">
+                <table id="data-table">
+                    <thead>
+                        <tr id="table-headers">
+                            <!-- Headers rendered dynamically -->
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Rows rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Row -->
+            <div class="pagination">
+                <div class="pagination-info" id="pagination-info">
+                    Showing 0 to 0 of 0 entries
+                </div>
+                <div class="pagination-buttons">
+                    <button class="page-btn" id="btn-prev" onclick="changePage(-1)">Previous</button>
+                    <button class="page-btn" id="btn-next" onclick="changePage(1)">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: INSIGHTS & CLEANING -->
+        <div id="panel-insights" class="tab-panel">
+            <div class="insights-grid">
+                
+                <!-- Data Cleaning Card -->
+                <div class="insight-card">
+                    <h3 class="insight-title">
+                        <span class="insight-icon">🛠️</span>
+                        Data Cleaning Pipeline
+                    </h3>
+                    <p>Both datasets underwent automated pipelines to prepare them for modeling and interactive visualization.</p>
+                    <ul class="insight-list">
+                        <li><strong>Missing Passenger Ages:</strong> Replaced 177 null values by computing the median age for each passenger's honorific Title (e.g. <i>Master</i>: 3.5 years, <i>Officer</i>: 50 years, <i>Miss</i>: 21 years) instead of using a global median.</li>
+                        <li><strong>Missing Cabin/Deck Values:</strong> Mapped 687 missing cabins to a new <code>Unknown</code> category and extracted the deck prefix (e.g. A, B, C, D) for the remainder.</li>
+                        <li><strong>Leaderboard Dates:</strong> Standardized strings into UTC ISO-8601 timestamps to track monthly activity metrics.</li>
+                        <li><strong>Feature Extraction:</strong> Generated <code>FamilySize</code> (combining siblings and parents), <code>IsAlone</code> indicators, and <code>TeamSize</code> (from commas in usernames).</li>
+                    </ul>
+                </div>
+
+                <!-- Key Findings Card -->
+                <div class="insight-card">
+                    <h3 class="insight-title">
+                        <span class="insight-icon">📈</span>
+                        Kaggle Leaderboard Findings
+                    </h3>
+                    <p>Analyzing submission metrics for 12,568 teams competing in Kaggle's most famous benchmark competition.</p>
+                    <ul class="insight-list">
+                        <li><strong>The "Perfect Score" Bubble:</strong> 229 teams (1.82%) have a perfect score of <code>1.00000</code>. This is a common phenomenon in this competition as the ground truth list of Titanic survivors is publicly available online, prompting overfitting or direct uploads of labels.</li>
+                        <li><strong>Median Score Benchmark:</strong> The median score is <code>0.77511</code>. Getting a score above 0.8 puts a model in the top 25% of all entries.</li>
+                        <li><strong>Team Size Distribution:</strong> 99.8% of entries are solo competitors. Extremely few teams have sizes > 1, meaning collaboration features are rarely used in this learning environment.</li>
+                        <li><strong>Outliers in Activity:</strong> One team has uploaded 599 submissions over time, showing massive iterative hyperparameter search.</li>
+                    </ul>
+                </div>
+
+                <!-- Passenger Correlations Card -->
+                <div class="insight-card">
+                    <h3 class="insight-title">
+                        <span class="insight-icon">💡</span>
+                        Survival Correlations
+                    </h3>
+                    <p>Key drivers of passenger survival determined through demographic and class-based segmentation.</p>
+                    <ul class="insight-list">
+                        <li><strong>Gender and Class Rule:</strong> Female passengers in 1st Class had a survival rate of <strong>96.8%</strong>, while male passengers in 3rd Class had only <strong>13.5%</strong>. This demonstrates the socio-economic and gender disparities in evacuations.</li>
+                        <li><strong>Family Size Sweet Spot:</strong> Passengers with small families (2 to 4 members) had the highest survival rates (~50-70%). Travelling completely alone (30% survival) or in very large families (e.g., >7 members, ~0-15% survival) significantly decreased survival chances.</li>
+                        <li><strong>The Age Threshold:</strong> Infants and young children (ages 0-5) had high survival density, showing clear evacuation prioritization. Conversely, adults aged 18-35 suffered the highest raw count of casualties.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JS app script -->
+    <script src="app.js"></script>
+</body>
+</html>
